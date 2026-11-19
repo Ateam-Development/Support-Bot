@@ -474,7 +474,8 @@ const ChatWidget = ({ chatbotId }) => {
                 {!isOpen && (
                     <motion.button
                         key="chat-button"
-                        initial={{ scale: 0, rotate: -90 }}
+                        // No entrance animation: it can stall at scale 0 when the frame starts hidden (phones)
+                        initial={false}
                         animate={{ scale: 1, rotate: 0 }}
                         exit={{ scale: 0, rotate: 90 }}
                         whileHover={{ scale: 1.05 }}
