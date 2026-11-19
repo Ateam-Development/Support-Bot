@@ -8,7 +8,8 @@ import { useRouter } from 'next/navigation';
 
 export default function CreateChatbotModal({ isOpen, onClose, onCreated }) {
     const { user } = useAuth();
-    const { addChatbotToState, selectChatbot } = useChatbot();
+    const { addChatbotToState, selectChatbot, selectedOrganization } = useChatbot();
+    const [error, setError] = useState('');
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
@@ -28,6 +29,7 @@ export default function CreateChatbotModal({ isOpen, onClose, onCreated }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
+        setError('');
 
         try {
             const token = user ? await user.getIdToken() : '';
@@ -37,7 +39,7 @@ export default function CreateChatbotModal({ isOpen, onClose, onCreated }) {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify(formData)
+                body: JSON.stringify({ ...formData, organizationId: selectedOrganization?.id })
             });
 
             const data = await res.json();
@@ -54,6 +56,8 @@ export default function CreateChatbotModal({ isOpen, onClose, onCreated }) {
                     primaryColor: 'blue'
                 });
                 router.push(`/dashboard/${newBot.id}`);
+            } else {
+                setError(data.message || 'Failed to create chatbot');
             }
         } catch (error) {
             console.error('Failed to create chatbot:', error);
@@ -125,6 +129,11 @@ export default function CreateChatbotModal({ isOpen, onClose, onCreated }) {
                                         ))}
                                     </div>
                                 </div>
+
+                                {selectedOrganization && (
+                                    <p className="text-xs text-gray-500">In <span className="text-gray-300">{selectedOrganization.name}</span> · emails from {selectedOrganization.email}</p>
+                                )}
+                                {error && <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">{error}</div>}
 
                                 <div className="pt-4 flex justify-end gap-3">
                                     <button

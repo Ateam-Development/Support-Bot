@@ -1,8 +1,7 @@
 import { NextResponse, after } from 'next/server';
 import { getChatbotById, createConversation, addMessageToConversation, getConversationById, getConversationByVisitorId, updateConversation } from '@/lib/db';
 import { addRealtimeMessage } from '@/lib/realtime-server';
-import { sendEmail } from '@/lib/email';
-import { getNotificationRecipients, isOwnerOnDashboard, appUrl, escapeHtml } from '@/lib/notify';
+import { getNotificationRecipients, sendChatbotEmail, isOwnerOnDashboard, appUrl, escapeHtml } from '@/lib/notify';
 import { captureLeadFromMessage } from '@/lib/leads';
 
 // One offline email per conversation per window, so a burst of messages doesn't flood the inbox
@@ -75,7 +74,7 @@ async function notifyOwnerIfAway(chatbot, conversation, message, visitorId) {
 
     const emails = await getNotificationRecipients(chatbot);
     if (emails.length === 0) {
-        console.warn(`[OFFLINE-EMAIL] No recipient for chatbot ${chatbot.id}; add a notification email in Settings.`);
+        console.warn(`[OFFLINE-EMAIL] No recipient for chatbot ${chatbot.id}; set up the organization's email.`);
         return;
     }
 
@@ -97,7 +96,8 @@ async function notifyOwnerIfAway(chatbot, conversation, message, visitorId) {
         </div>
     `;
 
-    await sendEmail(emails, subject, html);
+    const sent = await sendChatbotEmail(chatbot, emails, subject, html);
+    if (!sent) return;
     await updateConversation(conversation.id, { lastOfflineEmailAt: Date.now() });
     console.log(`[OFFLINE-EMAIL] Sent to ${emails.join(', ')}`);
 }

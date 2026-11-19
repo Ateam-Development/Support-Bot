@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { Table2, BarChart3 } from 'lucide-react';
 import Loader from '@/components/Loader';
 import { useAuth } from '@/contexts/AuthContext';
+import { useChatbot } from '@/contexts/ChatbotContext';
 
 const RANGES = [7, 30, 90];
 const COLORS = { conversations: '#3b82f6', leads: '#f97316', bookings: '#22d3ee' };
@@ -78,6 +79,8 @@ function BarChart({ series }) {
 export default function AnalyticsPage() {
     const { id } = useParams();
     const { user } = useAuth();
+    const { selectedOrganization } = useChatbot();
+    const orgId = selectedOrganization?.id || '';
     const [botFilter, setBotFilter] = useState(id);
     const [days, setDays] = useState(30);
     const [data, setData] = useState(null);
@@ -91,7 +94,7 @@ export default function AnalyticsPage() {
             setLoading(true);
             try {
                 const token = await user.getIdToken();
-                const res = await fetch(`/api/analytics?chatbotId=${botFilter}&days=${days}`, { headers: { Authorization: `Bearer ${token}` } });
+                const res = await fetch(`/api/analytics?chatbotId=${botFilter}&days=${days}&organizationId=${orgId}`, { headers: { Authorization: `Bearer ${token}` } });
                 const json = await res.json();
                 if (!cancelled && json.success) setData(json.data);
             } finally {
@@ -99,7 +102,7 @@ export default function AnalyticsPage() {
             }
         })();
         return () => { cancelled = true; };
-    }, [user, botFilter, days]);
+    }, [user, botFilter, days, orgId]);
 
     if (!data) {
         return (

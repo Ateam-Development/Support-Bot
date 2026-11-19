@@ -7,8 +7,7 @@ const {
     getSectionById
 } = require('@/lib/db');
 const { handleApiError } = require('@/lib/api-utils');
-const { checkUserStatus } = require('@/lib/firebase-realtime');
-const { sendEmail } = require('@/lib/email');
+const { getNotificationRecipients, sendChatbotEmail, isOwnerOnDashboard, escapeHtml } = require('@/lib/notify');
 const { getRealtimeDb } = require('@/lib/firebase-admin');
 const { retrieveContext } = require('@/lib/rag');
 const { generateChatCompletion } = require('@/lib/gemini');
@@ -157,28 +156,22 @@ export async function POST(request, { params }) {
             syncToRealtimeDB(conversation.id, botResponse, chatbotId)
         ]);
 
-        // 8. Offline email notification logic
+        // 8. Offline email notification, sent from the organization's mailbox
         try {
-            if (chatbot.notificationEmails && chatbot.notificationEmails.length > 0) {
-                const ownerStatus = await checkUserStatus(chatbot.userId);
-                const isOffline = !ownerStatus.online;
-                const lastSeenDiff = Date.now() - (new Date(ownerStatus.lastSeen).getTime() || 0);
-                const isInactive = lastSeenDiff > 3 * 60 * 1000; // 3 minutes
-
-                if (isOffline || isInactive) {
-                    const subject = `New Widget Message - ${chatbot.name}`;
-                    const html = `
-                        <div style="font-family: sans-serif; padding: 20px; color: #333;">
-                            <h2>New Visitor Message</h2>
-                            <p>You received a message on <strong>${chatbot.name}</strong>:</p>
-                            <blockquote style="background: #f5f5f5; padding: 15px; border-left: 4px solid #007bff; margin: 20px 0;">
-                                ${message}
-                            </blockquote>
-                            <p style="color: #666; font-size: 14px;">Log in to your dashboard to view and reply.</p>
-                        </div>
-                    `;
-                    await sendEmail(chatbot.notificationEmails, subject, html).catch(err => console.error('[EMAIL-ERR]', err));
-                }
+            if (!(await isOwnerOnDashboard(chatbot.userId))) {
+                const recipients = await getNotificationRecipients(chatbot);
+                const subject = `New Widget Message - ${chatbot.name}`;
+                const html = `
+                    <div style="font-family: sans-serif; padding: 20px; color: #333;">
+                        <h2>New Visitor Message</h2>
+                        <p>You received a message on <strong>${escapeHtml(chatbot.name)}</strong>:</p>
+                        <blockquote style="background: #f5f5f5; padding: 15px; border-left: 4px solid #007bff; margin: 20px 0;">
+                            ${escapeHtml(message)}
+                        </blockquote>
+                        <p style="color: #666; font-size: 14px;">Log in to your dashboard to view and reply.</p>
+                    </div>
+                `;
+                await sendChatbotEmail(chatbot, recipients, subject, html).catch(err => console.error('[EMAIL-ERR]', err));
             }
         } catch (emailErr) {
             console.error('[WIDGET-EMAIL] Notification error:', emailErr);

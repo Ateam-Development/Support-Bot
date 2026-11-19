@@ -13,12 +13,14 @@ import {
     GitBranch,
     Users,
     CalendarDays,
-    BarChart3
+    BarChart3,
+    Building2
 } from 'lucide-react';
 import AnimatedLogo from '@/components/AnimatedLogo';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import ChatbotSelector from './ChatbotSelector';
+import OrganizationSwitcher from './OrganizationSwitcher';
 import { useAuth } from '@/contexts/AuthContext';
 import { useChatbot } from '@/contexts/ChatbotContext';
 import { subscribeToChatbotStats } from '@/lib/firebase-realtime';
@@ -105,6 +107,11 @@ const Sidebar = () => {
             disabled: !selectedChatbot
         },
         {
+            name: 'Organizations',
+            icon: Building2,
+            path: '/organizations'
+        },
+        {
             name: 'Settings',
             icon: Settings,
             path: selectedChatbot ? `/settings/${selectedChatbot.id}` : '/settings',
@@ -127,7 +134,8 @@ const Sidebar = () => {
             </div>
 
             {/* Chatbot Selector */}
-            <div className="p-4 border-b border-white/5">
+            <div className="p-4 border-b border-white/5 space-y-2">
+                <OrganizationSwitcher />
                 <ChatbotSelector />
             </div>
 

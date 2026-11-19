@@ -42,7 +42,10 @@ export async function GET(request) {
         const days = Math.min(365, Math.max(1, parseInt(searchParams.get('days')) || 30));
         const requested = searchParams.get('chatbotId') || 'all';
 
-        const ownBots = await getChatbotsByUserId(authResult.user.uid);
+        // "All bots" means all bots of the selected organization
+        const organizationId = searchParams.get('organizationId');
+        const ownBots = (await getChatbotsByUserId(authResult.user.uid))
+            .filter(b => !organizationId || b.organizationId === organizationId);
         const botIds = requested === 'all'
             ? ownBots.map(b => b.id)
             : ownBots.filter(b => b.id === requested).map(b => b.id);
