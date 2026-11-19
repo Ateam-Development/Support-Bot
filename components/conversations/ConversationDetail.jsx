@@ -1,10 +1,10 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, MessageCircle } from 'lucide-react';
+import { Send, MessageCircle, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MessageItem from './MessageItem';
 
-export default function ConversationDetail({ conversation, onSendMessage }) {
+export default function ConversationDetail({ conversation, onSendMessage, onBack }) {
     const [input, setInput] = useState('');
     const [isSending, setIsSending] = useState(false);
     const messagesEndRef = useRef(null);
@@ -55,15 +55,20 @@ export default function ConversationDetail({ conversation, onSendMessage }) {
     return (
         <div className="flex flex-col h-full bg-[#0a0a0a]">
             {/* Header */}
-            <div className="flex justify-between items-center p-4 border-b border-white/10 bg-white/5">
-                <div className="flex items-center gap-3">
+            <div className="flex justify-between items-center p-3 md:p-4 border-b border-white/10 bg-white/5">
+                <div className="flex items-center gap-3 min-w-0">
+                    {onBack && (
+                        <button onClick={onBack} className="md:hidden p-1.5 -ml-1 text-gray-300 hover:text-white" aria-label="Back to conversations">
+                            <ArrowLeft className="w-5 h-5" />
+                        </button>
+                    )}
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
                         <span className="text-white font-semibold text-sm">
                             {(conversation.visitorId || conversation.userId || 'A').charAt(0).toUpperCase()}
                         </span>
                     </div>
                     <div>
-                        <h3 className="text-white font-semibold">
+                        <h3 className="text-white font-semibold truncate">
                             {conversation.visitorId || conversation.userId || 'Anonymous'}
                         </h3>
                         <p className="text-xs text-gray-400">

@@ -196,8 +196,8 @@ export default function KnowledgePage() {
     if (!user) return null;
 
     return (
-        <div className="p-8 h-full overflow-y-auto custom-scrollbar flex flex-col">
-            <header className="mb-8 flex items-center justify-between">
+        <div className="p-4 md:p-8 h-full overflow-y-auto custom-scrollbar flex flex-col">
+            <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-white mb-2">Knowledge Base</h1>
                     <p className="text-gray-400">Manage, inspect, and fine-tune your website sources, documents, and manual entries for RAG AI.</p>
@@ -213,7 +213,7 @@ export default function KnowledgePage() {
             </header>
 
             {/* Action Cards */}
-            <div className="grid grid-cols-3 gap-6 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-10">
                 <button
                     onClick={() => setIsWebsiteModalOpen(true)}
                     className="p-6 bg-[#0a0a0a] border border-white/10 rounded-2xl hover:bg-white/5 hover:border-blue-500/30 transition-all text-left flex flex-col items-center justify-center gap-4 group"
@@ -277,7 +277,7 @@ export default function KnowledgePage() {
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Search sources..."
-                                className="pl-9 pr-4 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none focus:border-white/20 w-64 transition-all"
+                                className="pl-9 pr-4 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none focus:border-white/20 w-full sm:w-64 transition-all"
                             />
                         </div>
                         <button

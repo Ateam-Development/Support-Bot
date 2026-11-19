@@ -127,10 +127,10 @@ export default function LeadsPage() {
     ];
 
     return (
-        <div className="p-8 h-full overflow-y-auto custom-scrollbar">
+        <div className="p-4 md:p-8 h-full overflow-y-auto custom-scrollbar">
             <header className="flex flex-wrap items-start justify-between gap-4 mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Leads</h1>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Leads</h1>
                     <p className="text-gray-400 max-w-2xl">Visitors who shared their contact details or showed buying interest. Hot leads first: call them today.</p>
                 </div>
                 <button
@@ -153,7 +153,7 @@ export default function LeadsPage() {
             </div>
 
             <div className="flex flex-wrap gap-3 mb-6">
-                <div className="flex bg-[#0a0a0a] border border-white/10 rounded-xl p-1">
+                <div className="flex max-w-full overflow-x-auto bg-[#0a0a0a] border border-white/10 rounded-xl p-1">
                     {TEMPS.map(t => (
                         <button
                             key={t}

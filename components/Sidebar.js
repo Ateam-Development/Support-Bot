@@ -14,7 +14,8 @@ import {
     Users,
     CalendarDays,
     BarChart3,
-    Building2
+    Building2,
+    X
 } from 'lucide-react';
 import AnimatedLogo from '@/components/AnimatedLogo';
 import { clsx } from 'clsx';
@@ -25,7 +26,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useChatbot } from '@/contexts/ChatbotContext';
 import { subscribeToChatbotStats } from '@/lib/firebase-realtime';
 
-const Sidebar = () => {
+const Sidebar = ({ mobileOpen = false, onClose }) => {
     const pathname = usePathname();
     const router = useRouter();
     const { user, logout } = useAuth();
@@ -124,13 +125,23 @@ const Sidebar = () => {
     }
 
     return (
-        <div className="w-64 h-screen bg-[#0a0a0a] border-r border-white/5 flex flex-col flex-none z-50">
+        <div
+            className={cn(
+                // Phones: slide-in drawer. Desktop: fixed column.
+                "fixed inset-y-0 left-0 w-72 max-w-[85vw] h-[100dvh] bg-[#0a0a0a] border-r border-white/5 flex flex-col z-50 transition-transform duration-200",
+                "md:static md:w-64 md:max-w-none md:h-screen md:flex-none md:translate-x-0",
+                mobileOpen ? "translate-x-0" : "-translate-x-full"
+            )}
+        >
             {/* Header */}
-            <div className="p-6 flex items-center gap-3 border-b border-white/5">
+            <div className="p-4 md:p-6 flex items-center gap-3 border-b border-white/5">
                 <div className="w-12 h-12 flex items-center justify-center">
                     <AnimatedLogo />
                 </div>
-                <span className="text-white font-bold tracking-wide">Adeptimize Solutions</span>
+                <span className="text-white font-bold tracking-wide flex-1">Adeptimize Solutions</span>
+                <button onClick={onClose} className="md:hidden p-2 -mr-2 text-gray-400 hover:text-white" aria-label="Close menu">
+                    <X className="w-5 h-5" />
+                </button>
             </div>
 
             {/* Chatbot Selector */}

@@ -166,7 +166,7 @@ const ChatArea = ({ primaryColor = 'blue', welcomeMessage, chatbotId, user, them
     return (
         <div className={`flex-1 flex flex-col h-full ${bgMain}`}>
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 custom-scrollbar">
                 {messages.map((msg) => (
                     <div
                         key={msg.id}

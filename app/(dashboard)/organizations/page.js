@@ -165,10 +165,10 @@ export default function OrganizationsPage() {
     const showCreate = creating || organizations.length === 0;
 
     return (
-        <div className="p-8 h-full overflow-y-auto custom-scrollbar">
+        <div className="p-4 md:p-8 h-full overflow-y-auto custom-scrollbar">
             <header className="flex flex-wrap items-start justify-between gap-4 mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Organizations</h1>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Organizations</h1>
                     <p className="text-gray-400 max-w-2xl">
                         Each organization sends every lead alert, live chat notification and booking invite from its own Gmail address.
                         Set up the email first, then create chatbots inside it.

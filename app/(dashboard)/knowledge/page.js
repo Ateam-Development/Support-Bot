@@ -13,9 +13,9 @@ export default function KnowledgePage() {
     ];
 
     return (
-        <div className="p-8 h-full overflow-y-auto custom-scrollbar">
+        <div className="p-4 md:p-8 h-full overflow-y-auto custom-scrollbar">
             <header className="mb-8">
-                <h1 className="text-3xl font-bold text-white mb-2">Knowledge Base</h1>
+                <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Knowledge Base</h1>
                 <p className="text-gray-400">Train your chatbot with various data sources.</p>
             </header>
 

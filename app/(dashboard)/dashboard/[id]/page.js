@@ -129,10 +129,10 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="p-8 h-full overflow-y-auto custom-scrollbar">
-            <div className="grid grid-cols-3 gap-6 h-[500px]">
+        <div className="p-4 md:p-8 h-full overflow-y-auto custom-scrollbar">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:h-[500px]">
                 {/* Left Column */}
-                <div className="col-span-2 flex flex-col gap-6">
+                <div className="lg:col-span-2 flex flex-col gap-6">
                     {/* Knowledge Base */}
                     <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl p-6">
                         <div className="flex items-center justify-between mb-6">
@@ -144,7 +144,7 @@ export default function DashboardPage() {
                                 Manage sources
                             </Link>
                         </div>
-                        <div className="grid grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div className="bg-white/5 rounded-xl p-4 border border-white/5">
                                 <div className="flex items-center gap-2 mb-2 text-blue-400">
                                     <Globe className="w-4 h-4" />
@@ -170,7 +170,7 @@ export default function DashboardPage() {
                     </div>
 
                     {/* Sections */}
-                    <div className="flex-1 bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 flex flex-col">
+                    <div className="flex-1 min-h-[220px] bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 flex flex-col">
                         <div className="flex items-center justify-between mb-2">
                             <h2 className="text-lg font-semibold text-white">Sections</h2>
                             <Link
@@ -211,7 +211,7 @@ export default function DashboardPage() {
                 {/* Right Column */}
                 <div className="flex flex-col gap-6">
                     {/* Recent Chats */}
-                    <div className="flex-1 bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 flex flex-col">
+                    <div className="flex-1 min-h-[220px] bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 flex flex-col">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-lg font-semibold text-white">Recent Chats</h2>
                             <Link

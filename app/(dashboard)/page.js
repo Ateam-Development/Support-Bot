@@ -35,9 +35,9 @@ export default function Home() {
   ];
 
   return (
-    <div className="p-8 overflow-y-auto h-full custom-scrollbar">
+    <div className="p-4 md:p-8 overflow-y-auto h-full custom-scrollbar">
       <header className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Dashboard</h1>
+        <h1 className="text-2xl md:text-2xl md:text-3xl font-bold text-white mb-2">Dashboard</h1>
         <p className="text-gray-400">Welcome back! Manage your AI assistants.</p>
       </header>
 

@@ -127,7 +127,7 @@ export default function AnalyticsPage() {
         <div className={`p-8 h-full overflow-y-auto custom-scrollbar transition-opacity ${loading ? 'opacity-60' : ''}`}>
             <header className="flex flex-wrap items-start justify-between gap-4 mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Analytics</h1>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Analytics</h1>
                     <p className="text-gray-400">How your bots are doing: conversations, leads and bookings.</p>
                 </div>
                 <div className="flex flex-wrap gap-3">

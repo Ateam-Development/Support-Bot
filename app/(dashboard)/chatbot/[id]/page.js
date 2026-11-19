@@ -262,14 +262,14 @@ export default function ChatbotPage() {
     if (!chatbot) return null;
 
     return (
-        <div className="p-8 h-full overflow-hidden flex flex-col">
-            <header className="mb-8 flex-none flex items-center justify-between">
+        <div className="p-4 md:p-8 h-full overflow-y-auto lg:overflow-hidden flex flex-col custom-scrollbar">
+            <header className="mb-6 md:mb-8 flex-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-1">Chatbot Studio & Playground</h1>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">Chatbot Studio & Playground</h1>
                     <p className="text-gray-400 text-sm">Customize LLM model (ChatGPT, Gemini, Mistral), RAG instructions, and embed code.</p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     {saveError && (
                         <span className="text-xs text-red-400 bg-red-500/10 px-3 py-1.5 rounded-lg border border-red-500/20">
                             {saveError}
@@ -291,16 +291,16 @@ export default function ChatbotPage() {
                 </div>
             </header>
 
-            <div className="flex-1 flex gap-8 overflow-hidden">
+            <div className="flex-1 flex flex-col lg:flex-row gap-6 lg:gap-8 lg:overflow-hidden lg:min-h-0">
                 {/* Test Environment (Chat Area) */}
-                <div className={`flex-1 border border-white/10 rounded-2xl overflow-hidden flex flex-col relative ${theme === 'white' ? 'bg-white' : 'bg-[#0a0a0a]'}`}>
-                    <div className="h-14 border-b border-white/5 flex items-center justify-between px-6 bg-white/5">
+                <div className={`h-[65dvh] lg:h-auto flex-none lg:flex-1 min-w-0 border border-white/10 rounded-2xl overflow-hidden flex flex-col relative ${theme === 'white' ? 'bg-white' : 'bg-[#0a0a0a]'}`}>
+                    <div className="h-14 border-b border-white/5 flex items-center justify-between gap-2 px-4 md:px-6 bg-white/5">
                         <div className="flex items-center gap-3">
                             <div className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></div>
                             <span className={`text-sm font-semibold ${theme === 'white' ? 'text-gray-900' : 'text-white'}`}>
                                 Live Playground
                             </span>
-                            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase">
+                            <span className="hidden sm:inline px-2.5 py-0.5 rounded-full text-xs font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase truncate max-w-[220px]">
                                 {provider}: {modelName}
                             </span>
                         </div>
@@ -323,7 +323,7 @@ export default function ChatbotPage() {
                 </div>
 
                 {/* Configuration Panel */}
-                <div className="w-[430px] flex flex-col gap-6 overflow-y-auto custom-scrollbar pr-1">
+                <div className="w-full lg:w-[430px] flex-none flex flex-col gap-6 lg:overflow-y-auto custom-scrollbar lg:pr-1 pb-4">
                     {/* 1. AI Model & Provider Selector */}
                     <div className="bg-[#0a0a0a] p-6 rounded-2xl border border-white/10 shadow-lg">
                         <h3 className="text-white font-semibold mb-4 flex items-center gap-2 text-xs tracking-wider uppercase text-blue-400">

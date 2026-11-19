@@ -258,6 +258,27 @@ function FlowEditor() {
                 y: event.clientY,
             });
 
+            setNodes((nds) => nds.concat(createNode(type, position)));
+        },
+        [reactFlowInstance, setNodes],
+    );
+
+    // Touch screens can't drag from the palette: tap adds the node to the middle of the view
+    const addNodeAtCenter = useCallback(
+        (type) => {
+            if (!reactFlowInstance || !reactFlowWrapper.current) return;
+            const rect = reactFlowWrapper.current.getBoundingClientRect();
+            const position = reactFlowInstance.screenToFlowPosition({
+                x: rect.left + rect.width / 2 - 125,
+                y: rect.top + rect.height / 2 - 60,
+            });
+            takeSnapshot();
+            setNodes((nds) => nds.concat(createNode(type, position)));
+        },
+        [reactFlowInstance, setNodes, takeSnapshot],
+    );
+
+    const createNode = (type, position) => {
             const newNode = {
                 id: `node_${Date.now()}`,
                 type: 'custom',
@@ -270,11 +291,8 @@ function FlowEditor() {
                     ...(type === 'booking' ? { booking: { ...DEFAULT_BOOKING } } : {})
                 },
             };
-
-            setNodes((nds) => nds.concat(newNode));
-        },
-        [reactFlowInstance, setNodes],
-    );
+            return newNode;
+    };
 
     const handleNodeClick = (event, node) => {
         setSelectedNode(node);
@@ -403,18 +421,19 @@ function FlowEditor() {
     };
 
     return (
-        <div className="flex h-screen bg-[#0a0a0a]">
+        <div className="flex flex-col md:flex-row h-full bg-[#0a0a0a]">
             {/* Toolbar / Sidebar */}
-            <div className="w-64 border-r border-white/5 bg-[#0a0a0a] flex flex-col">
+            <div className="w-full md:w-64 max-h-[45dvh] md:max-h-none overflow-y-auto md:overflow-visible border-b md:border-b-0 md:border-r border-white/5 bg-[#0a0a0a] flex flex-col flex-none">
                 <div className="p-4 border-b border-white/5">
                     <h2 className="text-white font-bold text-lg mb-1">Flow Builder</h2>
-                    <p className="text-xs text-gray-500">Drag nodes to the canvas</p>
+                    <p className="text-xs text-gray-500"><span className="hidden md:inline">Drag nodes to the canvas</span><span className="md:hidden">Tap a node to add it</span></p>
                 </div>
 
-                <div className="p-4 space-y-3 flex-1 overflow-y-auto">
+                <div className="p-3 md:p-4 grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-3 md:flex-1 md:overflow-y-auto">
                     <div
                         className="p-3 bg-green-600/10 border border-green-600/30 rounded-lg cursor-grab hover:bg-green-600/20 transition-colors flex items-center gap-3"
                         onDragStart={(event) => event.dataTransfer.setData('application/reactflow', 'start')}
+                        onClick={() => addNodeAtCenter('start')}
                         draggable
                     >
                         <Play size={20} className="text-green-400" />
@@ -426,6 +445,7 @@ function FlowEditor() {
                     <div
                         className="p-3 bg-blue-600/10 border border-blue-600/30 rounded-lg cursor-grab hover:bg-blue-600/20 transition-colors flex items-center gap-3"
                         onDragStart={(event) => event.dataTransfer.setData('application/reactflow', 'question')}
+                        onClick={() => addNodeAtCenter('question')}
                         draggable
                     >
                         <Layout size={20} className="text-blue-400" />
@@ -438,6 +458,7 @@ function FlowEditor() {
                     <div
                         className="p-3 bg-purple-600/10 border border-purple-600/30 rounded-lg cursor-grab hover:bg-purple-600/20 transition-colors flex items-center gap-3"
                         onDragStart={(event) => event.dataTransfer.setData('application/reactflow', 'message')}
+                        onClick={() => addNodeAtCenter('message')}
                         draggable
                     >
                         <MessageSquare size={20} className="text-purple-400" />
@@ -450,6 +471,7 @@ function FlowEditor() {
                     <div
                         className="p-3 bg-orange-600/10 border border-orange-600/30 rounded-lg cursor-grab hover:bg-orange-600/20 transition-colors flex items-center gap-3"
                         onDragStart={(event) => event.dataTransfer.setData('application/reactflow', 'email')}
+                        onClick={() => addNodeAtCenter('email')}
                         draggable
                     >
                         <Save size={20} className="text-orange-400" />
@@ -462,6 +484,7 @@ function FlowEditor() {
                     <div
                         className="p-3 bg-cyan-600/10 border border-cyan-600/30 rounded-lg cursor-grab hover:bg-cyan-600/20 transition-colors flex items-center gap-3"
                         onDragStart={(event) => event.dataTransfer.setData('application/reactflow', 'booking')}
+                        onClick={() => addNodeAtCenter('booking')}
                         draggable
                     >
                         <CalendarDays size={20} className="text-cyan-400" />
@@ -474,6 +497,7 @@ function FlowEditor() {
                     <div
                         className="p-3 bg-red-600/10 border border-red-600/30 rounded-lg cursor-grab hover:bg-red-600/20 transition-colors flex items-center gap-3"
                         onDragStart={(event) => event.dataTransfer.setData('application/reactflow', 'end')}
+                        onClick={() => addNodeAtCenter('end')}
                         draggable
                     >
                         <StopCircle size={20} className="text-red-400" />
@@ -578,7 +602,7 @@ function FlowEditor() {
             </div>
 
             {/* Canvas */}
-            <div className="flex-1 h-full relative" ref={reactFlowWrapper}>
+            <div className="flex-1 min-h-[50dvh] md:h-full relative" ref={reactFlowWrapper}>
                 <ReactFlow
                     nodes={nodes}
                     edges={edges}

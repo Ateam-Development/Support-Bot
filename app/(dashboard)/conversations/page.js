@@ -247,19 +247,19 @@ export default function ConversationsPage() {
 
     if (loading && !chatbotId) {
         return (
-            <div className="flex items-center justify-center h-screen bg-[#0a0a0a]">
+            <div className="flex items-center justify-center h-full bg-[#0a0a0a]">
                 <Loader />
             </div>
         );
     }
 
     return (
-        <div className="h-screen flex flex-col bg-[#0a0a0a]">
+        <div className="h-full flex flex-col bg-[#0a0a0a]">
             {/* Header */}
-            <header className="p-6 border-b border-white/10 flex justify-between items-center">
+            <header className={`p-4 md:p-6 border-b border-white/10 flex flex-wrap justify-between items-center gap-3 ${selectedConversation ? 'hidden md:flex' : ''}`}>
                 <div>
                     <div className="flex items-center gap-4">
-                        <h1 className="text-3xl font-bold text-white mb-2">Conversations</h1>
+                        <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Conversations</h1>
                         {/* MOVED HERE FOR VISIBILITY */}
                         <button
                             onClick={() => setShowEmailModal(true)}
@@ -269,25 +269,17 @@ export default function ConversationsPage() {
                             <span>Email Notifications</span>
                         </button>
                     </div>
-                    <p className="text-gray-400">Real-time chat with instant updates</p>
-                    {/* DEBUG INFO */}
-                    <div className="mt-2 p-2 bg-red-500/20 border border-red-500 rounded text-xs text-white">
-                        <strong>DEBUG:</strong> User: {user ? user.email : 'null'} |
-                        AuthLoading: {authLoading ? 'true' : 'false'} |
-                        ChatbotId: {chatbotId || 'null'} |
-                        Chatbots: {chatbots.length} |
-                        Conversations: {conversations.length}
-                    </div>
+                    <p className="text-gray-400 text-sm md:text-base">Real-time chat with instant updates</p>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-2 md:gap-4">
                     {/* Chatbot Selector */}
                     {chatbots.length > 0 && (
                         <div className="relative">
                             <select
                                 value={chatbotId || ''}
                                 onChange={(e) => setChatbotId(e.target.value)}
-                                className="appearance-none bg-white/5 border border-white/10 rounded-lg pl-4 pr-10 py-2 text-white text-sm focus:outline-none focus:border-blue-500 cursor-pointer min-w-[200px]"
+                                className="appearance-none bg-white/5 border border-white/10 rounded-lg pl-4 pr-10 py-2 text-white text-sm focus:outline-none focus:border-blue-500 cursor-pointer min-w-[160px] md:min-w-[200px]"
                             >
                                 {chatbots.map(bot => (
                                     <option key={bot.id} value={bot.id} className="bg-[#1a1a1a]">
@@ -320,7 +312,7 @@ export default function ConversationsPage() {
             {/* Main Content */}
             <div className="flex-1 flex overflow-hidden">
                 {/* Left Panel - Conversation List */}
-                <div className="w-96 flex-shrink-0">
+                <div className={`w-full md:w-96 md:flex-shrink-0 ${selectedConversation ? 'hidden md:block' : 'block'}`}>
                     <ConversationList
                         conversations={conversations}
                         selectedId={selectedConversation?.id}
@@ -331,9 +323,10 @@ export default function ConversationsPage() {
                 </div>
 
                 {/* Right Panel - Conversation Detail */}
-                <div className="flex-1">
+                <div className={`flex-1 min-w-0 ${selectedConversation ? 'block' : 'hidden md:block'}`}>
                     <ConversationDetail
                         conversation={selectedConversation}
+                        onBack={() => setSelectedConversation(null)}
                         onSendMessage={handleSendMessage}
                     />
                 </div>

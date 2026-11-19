@@ -143,10 +143,10 @@ export default function SectionsPage() {
     if (!user) return null;
 
     return (
-        <div className="p-8 h-full overflow-y-auto custom-scrollbar relative">
+        <div className="p-4 md:p-8 h-full overflow-y-auto custom-scrollbar relative">
             <header className="flex justify-between items-center mb-12">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Sections</h1>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Sections</h1>
                     <p className="text-gray-400">Define behavior and tone for different topics.</p>
                 </div>
                 <button
@@ -160,11 +160,11 @@ export default function SectionsPage() {
 
             {/* Headers Row */}
             {sections.length > 0 && (
-                <div className="grid grid-cols-12 gap-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
-                    <div className="col-span-4">Name</div>
-                    <div className="col-span-3">Sources</div>
-                    <div className="col-span-2">Tone</div>
-                    <div className="col-span-3">Scope</div>
+                <div className="hidden md:grid grid-cols-12 gap-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
+                    <div className="md:col-span-4">Name</div>
+                    <div className="md:col-span-3">Sources</div>
+                    <div className="md:col-span-2">Tone</div>
+                    <div className="md:col-span-3">Scope</div>
                 </div>
             )}
 
@@ -175,29 +175,29 @@ export default function SectionsPage() {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.1 }}
-                        className="bg-white/5 border border-white/5 p-6 rounded-2xl flex items-center justify-between hover:bg-white/10 transition-colors group"
+                        className="bg-white/5 border border-white/5 p-4 md:p-6 rounded-2xl flex items-center justify-between hover:bg-white/10 transition-colors group"
                     >
-                        <div className="grid grid-cols-12 gap-4 w-full items-center">
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 w-full md:items-center">
                             {/* Name & Desc */}
-                            <div className="col-span-4 pr-4">
+                            <div className="md:col-span-4 pr-4">
                                 <h3 className="text-white font-semibold text-lg">{section.name}</h3>
                                 <p className="text-gray-400 text-sm mt-1 line-clamp-2">{section.description}</p>
                             </div>
 
                             {/* Sources Count */}
-                            <div className="col-span-3 text-gray-400 text-sm">
+                            <div className="md:col-span-3 text-gray-400 text-sm">
                                 {section.sources?.length || 0} Sources attached
                             </div>
 
                             {/* Tone */}
-                            <div className="col-span-2">
+                            <div className="md:col-span-2">
                                 <span className="px-2 py-1 rounded-md bg-white/5 text-xs text-gray-400 border border-white/5">
                                     {section.tone}
                                 </span>
                             </div>
 
                             {/* Scope */}
-                            <div className="col-span-3 flex justify-between items-center">
+                            <div className="md:col-span-3 flex justify-between items-center">
                                 <div className="text-xs text-gray-500">
                                     {section.scope?.allowed?.length || 0} Allowed, {section.scope?.blocked?.length || 0} Blocked
                                 </div>

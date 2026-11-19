@@ -140,10 +140,10 @@ export default function SectionsPage() {
     }
 
     return (
-        <div className="p-8 h-full overflow-y-auto custom-scrollbar">
+        <div className="p-4 md:p-8 h-full overflow-y-auto custom-scrollbar">
             <header className="flex justify-between items-center mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Sections</h1>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Sections</h1>
                     <p className="text-gray-400">Define behavior and tone for different topics.</p>
                 </div>
                 <button

@@ -178,10 +178,10 @@ export default function SettingsPage() {
 
 
     return (
-        <div className="p-8 h-full overflow-y-auto custom-scrollbar">
+        <div className="p-4 md:p-8 h-full overflow-y-auto custom-scrollbar">
             <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Workspace Settings</h1>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Workspace Settings</h1>
                     <p className="text-gray-400">Manage your organization and chatbot deployments.</p>
                 </div>
 
