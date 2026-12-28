@@ -359,7 +359,9 @@
 .markdown-content a {
     color: inherit;
     text-decoration: underline;
-    opacity: 0.9;
+    text-underline-offset: 2px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .markdown-content blockquote {

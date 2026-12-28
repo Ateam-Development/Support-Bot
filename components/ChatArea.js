@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, User, Bot, Loader2, X } from 'lucide-react';
+import LinkedText from './LinkedText';
 
 const ChatArea = ({ primaryColor = 'blue', welcomeMessage, chatbotId, user, theme = 'black' }) => {
     const [messages, setMessages] = useState([]);
@@ -193,7 +194,7 @@ const ChatArea = ({ primaryColor = 'blue', welcomeMessage, chatbotId, user, them
                                     : `${bgColor} text-white rounded-tr-none`}
                                 ${msg.isError ? 'border-2 border-red-500' : ''}
                             `}>
-                                <p className="whitespace-pre-wrap">{msg.content}</p>
+                                <p className="whitespace-pre-wrap"><LinkedText text={msg.content} markdown={msg.role === 'assistant'} /></p>
                             </div>
 
                             {/* Sections Chips (Only for welcome message) */}

@@ -4,7 +4,15 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Send, X, MessageCircle, Home, MessageSquare, Headset, CalendarDays } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import LinkedText from '../LinkedText';
 import './widget.css';
+
+// The widget runs in an iframe: without a new tab, links would load inside the chat window
+const markdownComponents = {
+    a: ({ href, title, children }) => (
+        <a href={href} title={title} target="_blank" rel="noopener noreferrer">{children}</a>
+    )
+};
 
 const LIVE_WELCOME = {
     id: 'live-welcome',
@@ -550,11 +558,11 @@ const ChatWidget = ({ chatbotId }) => {
                                                 <div className="widget-message-content">
                                                     <div className={`widget-message-bubble ${msg.role} markdown-content`} style={msg.role === 'user' ? { backgroundColor: primaryColor } : {}}>
                                                         {msg.role === 'assistant' ? (
-                                                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                                            <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                                                                 {msg.content}
                                                             </ReactMarkdown>
                                                         ) : (
-                                                            msg.content
+                                                            <LinkedText text={msg.content} />
                                                         )}
                                                     </div>
 
@@ -736,7 +744,7 @@ const ChatWidget = ({ chatbotId }) => {
                                                 )}
                                                 <div className="widget-message-content">
                                                     <div className={`widget-message-bubble ${msg.role}`} style={msg.role === 'user' ? { backgroundColor: primaryColor, opacity: msg.failed ? 0.5 : 1 } : {}}>
-                                                        {msg.content}
+                                                        <LinkedText text={msg.content} markdown={msg.role === 'assistant'} />
                                                     </div>
                                                     {msg.failed && <div className="widget-message-failed">Not sent. Check your connection and try again.</div>}
                                                 </div>

@@ -2,6 +2,7 @@
 import React from 'react';
 import { Bot, User, Headphones } from 'lucide-react';
 import { motion } from 'framer-motion';
+import LinkedText from '../LinkedText';
 
 export default function MessageItem({ message, isOwn = false }) {
     const formatTime = (timestamp) => {
@@ -89,7 +90,7 @@ export default function MessageItem({ message, isOwn = false }) {
                     : 'bg-white/10 text-white rounded-bl-sm border border-white/10'
                     }`}>
                     <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
-                        {message.content}
+                        <LinkedText text={message.content} markdown={!isUserMessage} />
                     </p>
                 </div>
 

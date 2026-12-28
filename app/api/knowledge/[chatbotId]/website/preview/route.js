@@ -62,7 +62,7 @@ export async function POST(request, { params }) {
         const rawContent = (scrapedData && (scrapedData.markdown || scrapedData.content)) || '';
         let cleanedContent = rawContent;
         try {
-            const formatted = await cleanAndFormatContent(rawContent, ownershipResult.chatbot);
+            const formatted = await cleanAndFormatContent(rawContent, ownershipResult.chatbot, { baseUrl: url });
             if (formatted && typeof formatted === 'string') {
                 cleanedContent = formatted;
             }

@@ -66,7 +66,7 @@ export async function POST(request, { params }) {
             }
 
             const rawContent = (scrapedData && (scrapedData.markdown || scrapedData.content)) || '';
-            const formatted = await cleanAndFormatContent(rawContent, ownershipResult.chatbot);
+            const formatted = await cleanAndFormatContent(rawContent, ownershipResult.chatbot, { baseUrl: url });
             finalContent = formatted || rawContent || '';
             finalTitle = finalTitle || scrapedData?.title || new URL(url).hostname;
         }
