@@ -69,3 +69,52 @@ test('large or broken pages are processed quickly', () => {
     }
     assert.ok(Date.now() - started < 3000);
 });
+
+test('answers only keep links that really exist in the knowledge', async () => {
+    const { verifyAnswerLinks } = require('../lib/page-links');
+    const known = extractLinks('[Home](https://a.com/) [Services](https://a.com/services/) https://b.org/x');
+    const check = (answer) => verifyAnswerLinks(answer, known);
+
+    // The reported bug: a guessed page that is a 404
+    assert.strictEqual(check('See our [Partners page](https://a.com/partners/).'), 'See our Partners page.');
+    assert.strictEqual(check('See https://a.com/partners/.'), 'See https://a.com/.');
+    assert.strictEqual(check('[https://a.com/partners/](https://a.com/partners/)'), 'https://a.com/');
+    assert.strictEqual(check('Go (https://fake.com/x) now'), 'Go now');
+    // Real links stay, in their stored spelling
+    assert.strictEqual(check('[Services](http://www.a.com/services) and https://b.org/x!'), '[Services](https://a.com/services/) and https://b.org/x!');
+    assert.strictEqual(check('No links.\n\n- [mail](mailto:x@a.com)'), 'No links.\n\n- [mail](mailto:x@a.com)');
+});
+
+test('invented links are removed from AI chat answers', async () => {
+    const { generateMultiProviderCompletion } = require('../lib/llm');
+    const realFetch = global.fetch;
+    global.fetch = async () => new Response(JSON.stringify({ choices: [{ message: { content: '[Audits](https://a.com/audits) [Partners](https://a.com/partners) [Book](https://cal.com/me)' } }] }));
+    try {
+        const answer = await generateMultiProviderCompletion({
+            chatbot: { provider: 'openai', openaiApiKey: 'test-key-for-unit-test', systemMessage: 'Booking: https://cal.com/me' },
+            userMessage: 'partners?',
+            contextChunks: [{ content: '[Audits]\nPage link: https://a.com/audits\nFree audits' }]
+        });
+        assert.strictEqual(answer, '[Audits](https://a.com/audits) Partners [Book](https://cal.com/me)');
+    } finally {
+        global.fetch = realFetch;
+    }
+});
+
+test('links to missing pages are dropped when importing, unclear ones stay', async () => {
+    const { dropDeadLinks } = require('../lib/page-links');
+    const realFetch = global.fetch;
+    const asked = [];
+    global.fetch = async (url) => {
+        asked.push(url);
+        if (url.endsWith('/slow')) throw new Error('timeout');
+        return new Response('', { status: url.endsWith('/gone') ? 404 : url.endsWith('/private') ? 403 : 200 });
+    };
+    try {
+        const page = '[Gone](https://a.com/gone) [Ok](https://a.com/ok) [Private](https://a.com/private) [Slow](https://a.com/slow) [Other](https://b.com/gone)';
+        assert.strictEqual(await dropDeadLinks(page, 'https://a.com/'), page.replace('[Gone](https://a.com/gone)', 'Gone'));
+        assert.ok(!asked.some(u => u.includes('b.com')));
+    } finally {
+        global.fetch = realFetch;
+    }
+});

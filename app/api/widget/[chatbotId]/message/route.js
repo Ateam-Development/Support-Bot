@@ -9,7 +9,7 @@ const {
 const { handleApiError } = require('@/lib/api-utils');
 const { getNotificationRecipients, sendChatbotEmail, isOwnerOnDashboard, escapeHtml } = require('@/lib/notify');
 const { getRealtimeDb } = require('@/lib/firebase-admin');
-const { retrieveContext } = require('@/lib/rag');
+const { retrieveContext, removeInventedLinks } = require('@/lib/rag');
 const { generateChatCompletion } = require('@/lib/gemini');
 
 /**
@@ -138,6 +138,11 @@ export async function POST(request, { params }) {
                 contextChunks,
                 sectionTone,
                 sectionScope
+            });
+            botText = await removeInventedLinks(botText, {
+                chatbotId,
+                contextChunks,
+                texts: [chatbot.systemMessage, message]
             });
         } catch (aiErr) {
             console.error('[WIDGET-AI] Chat completion error:', aiErr);
