@@ -3,7 +3,7 @@ const { verifyAuth } = require('@/lib/auth-middleware');
 const { addKnowledge } = require('@/lib/db');
 const { verifyChatbotOwnership, handleApiError } = require('@/lib/api-utils');
 const { cleanAndFormatContent } = require('@/lib/llm');
-const { indexKnowledgeItem } = require('@/lib/rag');
+const { refreshKnowledgeIndex } = require('@/lib/rag');
 
 /**
  * POST /api/knowledge/:chatbotId/file
@@ -45,17 +45,14 @@ export async function POST(request, { params }) {
         });
 
         // 3. Instant RAG Indexing
-        try {
-            await indexKnowledgeItem(knowledge, { chatbot: ownershipResult.chatbot });
-        } catch (indexErr) {
-            console.error('[KNOWLEDGE-INDEX] Error indexing file knowledge:', indexErr);
-        }
+        const { indexed, warning } = await refreshKnowledgeIndex(knowledge, { chatbot: ownershipResult.chatbot });
 
         return NextResponse.json(
             {
                 success: true,
                 data: knowledge,
-                message: 'File processed and indexed into Knowledge Base successfully'
+                indexed,
+                message: warning || 'File processed and indexed into Knowledge Base successfully'
             },
             { status: 201 }
         );

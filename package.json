@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/links.test.js tests/page-links.test.js tests/answer-rules.test.js"
+    "test": "node --test tests/links.test.js tests/page-links.test.js tests/answer-rules.test.js tests/indexing.test.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

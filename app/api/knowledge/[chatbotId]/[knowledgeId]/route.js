@@ -2,7 +2,7 @@ const { NextResponse } = require('next/server');
 const { verifyAuth } = require('@/lib/auth-middleware');
 const { getKnowledgeById, updateKnowledge, deleteKnowledge } = require('@/lib/db');
 const { verifyChatbotOwnership, handleApiError } = require('@/lib/api-utils');
-const { deleteKnowledgeItemIndex, indexKnowledgeItem } = require('@/lib/rag');
+const { deleteKnowledgeItemIndex, refreshKnowledgeIndex, hasKnowledgeIndex } = require('@/lib/rag');
 
 /**
  * GET /api/knowledge/:chatbotId/:knowledgeId
@@ -73,21 +73,18 @@ export async function PUT(request, { params }) {
         // 1. Update document in Firestore
         const updatedKnowledge = await updateKnowledge(knowledgeId, updates);
 
-        // 2. If content changed, re-chunk and re-index vector embeddings in Firestore & Pinecone
-        if (content !== undefined && content !== existingKnowledge.content) {
-            try {
-                console.log(`[KNOWLEDGE-REINDEX] Content changed for knowledgeId=${knowledgeId}. Re-indexing vectors...`);
-                await deleteKnowledgeItemIndex(knowledgeId);
-                await indexKnowledgeItem(updatedKnowledge, { chatbot: ownershipResult.chatbot });
-            } catch (indexErr) {
-                console.error('[KNOWLEDGE-REINDEX] Failed to re-index knowledge:', indexErr);
-            }
+        // 2. Re-index when the content changed, or when an earlier attempt left it without an index
+        let result = { indexed: true };
+        const contentChanged = content !== undefined && content !== existingKnowledge.content;
+        if (contentChanged || !(await hasKnowledgeIndex(knowledgeId))) {
+            result = await refreshKnowledgeIndex(updatedKnowledge, { chatbot: ownershipResult.chatbot });
         }
 
         return NextResponse.json({
             success: true,
             data: updatedKnowledge,
-            message: 'Knowledge item updated and re-indexed successfully'
+            indexed: result.indexed,
+            message: result.warning || 'Knowledge item updated and re-indexed successfully'
         });
     } catch (error) {
         return handleApiError(error, 'updating knowledge item');

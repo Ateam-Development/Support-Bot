@@ -13,6 +13,7 @@ import {
     Filter,
     RefreshCw
 } from 'lucide-react';
+import { toast } from 'sonner';
 import Loader from '@/components/Loader';
 
 import AddWebsiteModal from '@/components/knowledge/AddWebsiteModal';
@@ -99,6 +100,7 @@ export default function KnowledgePage() {
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.message || 'Failed to add website');
+        if (data.indexed === false) toast.warning(data.message, { duration: 10000 });
         fetchKnowledge();
     };
 
@@ -114,6 +116,7 @@ export default function KnowledgePage() {
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.message || 'Failed to add text');
+        if (data.indexed === false) toast.warning(data.message, { duration: 10000 });
         fetchKnowledge();
     };
 
@@ -129,6 +132,7 @@ export default function KnowledgePage() {
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.message || 'Failed to upload file');
+        if (data.indexed === false) toast.warning(data.message, { duration: 10000 });
         fetchKnowledge();
     };
 
@@ -144,6 +148,7 @@ export default function KnowledgePage() {
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.message || 'Failed to update knowledge source');
+        if (data.indexed === false) toast.warning(data.message, { duration: 10000 });
         fetchKnowledge();
     };
 

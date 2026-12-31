@@ -2,7 +2,7 @@ const { NextResponse } = require('next/server');
 const { verifyAuth } = require('@/lib/auth-middleware');
 const { addKnowledge } = require('@/lib/db');
 const { verifyChatbotOwnership, handleApiError } = require('@/lib/api-utils');
-const { indexKnowledgeItem } = require('@/lib/rag');
+const { refreshKnowledgeIndex } = require('@/lib/rag');
 
 /**
  * POST /api/knowledge/:chatbotId/text
@@ -42,17 +42,14 @@ export async function POST(request, { params }) {
         });
 
         // 3. Instant RAG Indexing
-        try {
-            await indexKnowledgeItem(knowledge, { chatbot: ownershipResult.chatbot });
-        } catch (indexErr) {
-            console.error('[KNOWLEDGE-INDEX] Error indexing text knowledge:', indexErr);
-        }
+        const { indexed, warning } = await refreshKnowledgeIndex(knowledge, { chatbot: ownershipResult.chatbot });
 
         return NextResponse.json(
             {
                 success: true,
                 data: knowledge,
-                message: 'Text knowledge added and indexed successfully'
+                indexed,
+                message: warning || 'Text knowledge added and indexed successfully'
             },
             { status: 201 }
         );

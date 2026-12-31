@@ -4,7 +4,7 @@ const { addKnowledge } = require('@/lib/db');
 const { verifyChatbotOwnership, handleApiError } = require('@/lib/api-utils');
 const { scrapeWebsite, isFirecrawlConfigured } = require('@/lib/firecrawl');
 const { cleanAndFormatContent } = require('@/lib/llm');
-const { indexKnowledgeItem } = require('@/lib/rag');
+const { refreshKnowledgeIndex } = require('@/lib/rag');
 
 /**
  * POST /api/knowledge/:chatbotId/website
@@ -87,17 +87,14 @@ export async function POST(request, { params }) {
         });
 
         // Instant RAG indexing
-        try {
-            await indexKnowledgeItem(knowledge, { chatbot: ownershipResult.chatbot });
-        } catch (indexErr) {
-            console.error('[KNOWLEDGE-INDEX] Error indexing website knowledge:', indexErr);
-        }
+        const { indexed, warning } = await refreshKnowledgeIndex(knowledge, { chatbot: ownershipResult.chatbot });
 
         return NextResponse.json(
             {
                 success: true,
                 data: knowledge,
-                message: 'Website knowledge added and indexed successfully'
+                indexed,
+                message: warning || 'Website knowledge added and indexed successfully'
             },
             { status: 201 }
         );
